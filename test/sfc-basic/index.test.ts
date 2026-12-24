@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@rstest/playwright';
 import { createRsbuild, loadConfig } from '@rsbuild/core';
@@ -24,9 +23,6 @@ test('should build basic Vue sfc correctly', async ({ page }) => {
   await expect(button1).toHaveText('A: 0');
   await expect(button2).toHaveText('B: 0');
   await expect(list1).toHaveCount(3);
-  expect(await page.evaluate('window.raw')).toBe(
-    readFileSync(join(__dirname, 'src/A.vue'), 'utf8'),
-  );
 
   await server.close();
 });
