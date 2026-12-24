@@ -20,9 +20,7 @@ type RuleSetCompilerConstructor = {
   [PATCHED_RULE_SET_COMPILER]?: true;
 };
 
-type BasicMatcherRulePluginConstructor = new (
-  ruleProperty: string,
-) => RuleSetPlugin;
+type BasicRulePluginConstructor = new (ruleProperty: string) => RuleSetPlugin;
 
 type ObjectMatcherRulePluginConstructor = new (
   ruleProperty: string,
@@ -31,8 +29,8 @@ type ObjectMatcherRulePluginConstructor = new (
 ) => RuleSetPlugin;
 
 /**
- * vue-loader@15 uses webpack's RuleSetCompiler to clone user rules, while
- * Rspack supports `rule.with` for import attributes before webpack does.
+ * vue-loader@15 uses webpack's RuleSetCompiler to clone user rules.
+ * Register the Rspack rule properties missing from vue-loader's compiler.
  */
 export function patchWebpackRuleSetCompiler() {
   // vue-loader@15 requires webpack's RuleSetCompiler lazily from its plugin,
@@ -42,7 +40,9 @@ export function patchWebpackRuleSetCompiler() {
   const ObjectMatcherRulePlugin =
     require('webpack/lib/rules/ObjectMatcherRulePlugin') as ObjectMatcherRulePluginConstructor;
   const BasicMatcherRulePlugin =
-    require('webpack/lib/rules/BasicMatcherRulePlugin') as BasicMatcherRulePluginConstructor;
+    require('webpack/lib/rules/BasicMatcherRulePlugin') as BasicRulePluginConstructor;
+  const BasicEffectRulePlugin =
+    require('webpack/lib/rules/BasicEffectRulePlugin') as BasicRulePluginConstructor;
   const RuleSetCompiler = require(
     ruleSetCompilerPath,
   ) as RuleSetCompilerConstructor;
@@ -61,6 +61,8 @@ export function patchWebpackRuleSetCompiler() {
 
       super([
         ...plugins,
+        // Rspack rewrites the path for subsequent rules, e.g. for ?raw imports.
+        new BasicEffectRulePlugin('as'),
         new BasicMatcherRulePlugin('phase'),
         ...(hasWithRule
           ? []
